@@ -66,10 +66,10 @@ Official reproducible codebase, patient-disjoint split manifests, master evaluat
 
 | Setting | Best Model | Gap>=2 AUROC | Conflict AUROC | Soft-ECE | MSE / AURC |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **B1 (R1 Morph Only, 13 feat)** | Evidential-Dirichlet (OrdVar) | **0.7130 ± 0.0061** | 0.6853 | 0.0635 | R1 AURC **0.7709** |
-| **B2 (R1 Full Report, 14 feat)** | Evidential-Dirichlet (OrdVar) | **0.7911 ± 0.0030** | 0.7258 | 0.0399 | R1 AURC **0.5751** |
-| **MM-B1 Clean (CT + R1 Morph, 51 feat)** | Deep-Ensemble (OrdVar-KL) | **0.7392 ± 0.0030** | **0.7127** | **0.0233** | MSE **0.2971** |
-| **MM-B2 Clean (CT + R1 Full, 52 feat)** | LightGBM / Deep-Ensemble | **0.7899** / 0.7570 | **0.7181** / 0.7148 | 0.0440 / **0.0284** | MSE 0.3237 / **0.3003** |
+| **B1 (R1 Morph Only, 13 feat)** | **Ordinal-Var-KL / Deep-Ensemble (Ours)** | **0.7236** / 0.7221 | 0.7122 / **0.7127** | 0.0361 / 0.0372 | R1 AURC 0.7175 / **0.7165** |
+| **B2 (R1 Full Report, 14 feat)** | Evidential-Dirichlet / **Deep-Ensemble (OrdVar-KL, Ours)** | **0.7911** / 0.7865 | 0.7258 / **0.7548** | 0.0399 / **0.0343** | R1 AURC 0.5751 / **0.5659** |
+| **MM-B1 Clean (CT + R1 Morph, 51 feat)** | **Deep-Ensemble (OrdVar-KL, Ours)** | **0.7392 ± 0.0030** | **0.7127** | **0.0233** | MSE **0.2971** |
+| **MM-B2 Clean (CT + R1 Full, 52 feat)** | LightGBM / **Deep-Ensemble (OrdVar-KL, Ours)** | **0.7899** / 0.7570 | **0.7181** / 0.7148 | 0.0440 / **0.0284** | MSE 0.3237 / **0.3003** |
 
 ---
 
@@ -79,6 +79,7 @@ Official reproducible codebase, patient-disjoint split manifests, master evaluat
 LIDC-Disagreement-Triage/
 ├── code/
 │   ├── v2_phase1_leakage_free_audit.py              # Track 2 single-reader benchmark, uncertainty decomposition & real 2nd-read simulation
+│   ├── v2_phase1_add_ordvarkl.py                    # Track 2 single-reader evaluation of unconstrained Ordinal-Var-KL & 5-member Deep-Ensemble (Ours)
 │   ├── v2_phase2a_stream_extract.py                 # NCI IDC S3 streaming extraction of 803 LIDC CT series (64^3 1mm isotropic + Radiomics-38)
 │   ├── v2_phase2a_external_extract.py               # Matching extraction for SPIE-AAPM LUNGx (n=73) & NSCLC-Interobserver1 (n=21)
 │   ├── v2_phase2b_full_gpu_pipeline.py              # Track 1 & 2 full GPU training (Radiomics-38, 2.5D ResNet34d, 3D ResNetLite, 4-vendor LOMO, pathology)
