@@ -51,27 +51,26 @@ Official reproducible codebase, patient-disjoint split manifests, master evaluat
 
 ### Track 1 (Pure Pre-Read CT, Zero Radiologist Input; `N = 1,880` `R >= 2` Nodules, `374` Test)
 
-| Model Family | Uncertainty Head | Gap>=2 AUROC | Conflict AUROC | Soft-ECE | EMD | MSE |
+| Input / Modality | Model | Gap>=2 AUROC | Conflict AUROC | Soft-ECE | EMD | MSE |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | Radiomics-38 | Det-CE (Entropy) | 0.5719 ± 0.0147 | 0.5607 | 0.1843 | 0.5072 | 0.2467 |
+| Radiomics-38 | Soft-KL | 0.7129 ± 0.0151 | 0.6509 | 0.0482 | 0.4977 | 0.2414 |
 | Radiomics-38 | Hetero-Gauss | 0.5756 ± 0.0188 | 0.4976 | 0.2450 | **0.4859** | **0.2235** |
 | Radiomics-38 | Dirichlet ($\alpha \ge 1$ floor) | 0.6470 ± 0.0092 | 0.5684 | 0.0395 | 0.5194 | 0.2587 |
 | Radiomics-38 | LightGBM | 0.6874 ± 0.0069 | 0.6691 | 0.0509 | 0.5163 | 0.2337 |
-| Radiomics-38 | Soft-KL | 0.7129 ± 0.0151 | 0.6509 | 0.0482 | 0.4977 | 0.2414 |
-| 2.5D ResNet34d | Soft-KL (3-seed Ens) | 0.6764 | 0.6430 | **0.0172** | 0.5478 | 0.2696 |
-| 3D ResNetLite | Soft-KL (3-seed Ens) | 0.6961 | 0.6622 | 0.0212 | 0.5219 | 0.2525 |
-| **Radiomics-38 (Ours)** | **Ordinal-Var-KL** | 0.7343 ± 0.0220 | 0.6813 | 0.0439 | 0.4946 | 0.2400 |
-| **Radiomics-38 (Ours)** | **Deep-Ensemble (OrdVar-KL)** | **0.7383 ± 0.0066** | 0.6843 | 0.0453 | 0.4903 | 0.2337 |
-| **Pure CT Late-Ens (Ours)** | **Cal-Weighted (`0.80/0.14/0.06`)** | 0.7362 | **0.6882** | 0.0301 | 0.4966 | 0.2297 |
+| 64³ CT Volume | 2.5D ResNet34d (Soft-KL) | 0.6764 | 0.6430 | **0.0172** | 0.5478 | 0.2696 |
+| 64³ CT Volume | 3D ResNetLite (Soft-KL) | 0.6961 | 0.6622 | 0.0212 | 0.5219 | 0.2525 |
+| Radiomics-38 | **Ordinal-Var-KL (Ours, 5-Ens)** | **0.7383 ± 0.0066** | 0.6843 | 0.0453 | 0.4903 | 0.2337 |
+| CT + Radiomics | **Pure CT Late-Ens (Ours)** | 0.7362 | **0.6882** | 0.0301 | 0.4966 | 0.2297 |
 
 ### Track 2 (Single-Reader-to-Second-Read & Clean Multimodal Fusion; `1,213` Test Episodes)
 
 | Setting | Best Model | Gap>=2 AUROC | Conflict AUROC | Soft-ECE | MSE / AURC |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **B1 (R1 Morph Only, 13 feat)** | **Ordinal-Var-KL / Deep-Ensemble (Ours)** | **0.7236** / 0.7221 | 0.7122 / **0.7127** | 0.0361 / 0.0372 | R1 AURC 0.7175 / **0.7165** |
-| **B2 (R1 Full Report, 14 feat)** | Evidential-Dirichlet / **Deep-Ensemble (OrdVar-KL, Ours)** | **0.7911** / 0.7865 | 0.7258 / **0.7548** | 0.0399 / **0.0343** | R1 AURC 0.5751 / **0.5659** |
-| **MM-B1 Clean (CT + R1 Morph, 51 feat)** | **Deep-Ensemble (OrdVar-KL, Ours)** | **0.7392 ± 0.0030** | **0.7127** | **0.0233** | MSE **0.2971** |
-| **MM-B2 Clean (CT + R1 Full, 52 feat)** | LightGBM / **Deep-Ensemble (OrdVar-KL, Ours)** | **0.7899** / 0.7570 | **0.7181** / 0.7148 | 0.0440 / **0.0284** | MSE 0.3237 / **0.3003** |
+| **B1 (R1 Morph Only, 13 feat)** | **Ordinal-Var-KL (Ours, 5-Ens)** | **0.7221 ± 0.0024** | **0.7127 ± 0.0075** | 0.0372 | R1 AURC **0.7165** |
+| **B2 (R1 Full Report, 14 feat)** | Evidential-Dirichlet / **Ordinal-Var-KL (Ours, 5-Ens)** | **0.7911** / 0.7865 | 0.7258 / **0.7548** | 0.0399 / **0.0343** | R1 AURC 0.5751 / **0.5659** |
+| **MM-B1 Clean (CT + R1 Morph, 51 feat)** | **Ordinal-Var-KL (Ours, 5-Ens)** | **0.7392 ± 0.0030** | **0.7127** | **0.0233** | MSE **0.2971** |
+| **MM-B2 Clean (CT + R1 Full, 52 feat)** | LightGBM / **Ordinal-Var-KL (Ours, 5-Ens)** | **0.7899** / 0.7570 | **0.7181** / 0.7148 | 0.0440 / **0.0284** | MSE 0.3237 / **0.3003** |
 
 ---
 
