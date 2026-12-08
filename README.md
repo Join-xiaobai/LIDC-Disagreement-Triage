@@ -8,11 +8,10 @@
 Official reproducible codebase, patient-disjoint split manifests, master evaluation tables, and 600 DPI publication figures for:
 
 > **Uncertainty-Calibrated Modeling of Multi-Radiologist Disagreement for Selective Second-Read Triage in Thoracic CT**  
-> Wanjun Ma<sup>1,\*</sup>, Cuicui Liu<sup>2</sup>, Yiting Zhou<sup>3</sup>, Xiwei Tang<sup>1,\*</sup>  
+> Wanjun Ma<sup>1,\*</sup>, Xiwei Tang<sup>1</sup>, Yiting Zhou<sup>2</sup>, Wenjun Li<sup>2,\*</sup>  
 > <sup>1</sup>School of Computer Science, Hunan First Normal University, Changsha, China  
-> <sup>2</sup>School of Artificial Intelligence, Changsha Medical University, Changsha, China  
-> <sup>3</sup>School of Computer Science and Technology, Changsha University of Science and Technology, Changsha, China  
-> <sup>\*</sup>Corresponding authors: `wanjun@hnfnu.edu.cn`, `2994501621@qq.com`
+> <sup>2</sup>School of Computer Science and Technology, Changsha University of Science and Technology, Changsha, China  
+> <sup>\*</sup>Corresponding authors: `wanjun@hnfnu.edu.cn`, `2451040831@qq.com`
 
 *(Note: An earlier prototype release is archived under git tag [`v1-archive`](../../tree/v1-archive). The `main` branch hosts the complete leakage-free, multi-cohort dual-track benchmark.)*
 
