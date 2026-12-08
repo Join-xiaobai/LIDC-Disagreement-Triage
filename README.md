@@ -77,7 +77,7 @@ Official reproducible codebase, patient-disjoint split manifests, master evaluat
 ## Repository Structure
 
 ```text
-MultiRater-Dirichlet/
+LIDC-Disagreement-Triage/
 ├── code/
 │   ├── v2_phase1_leakage_free_audit.py              # Track 2 single-reader benchmark, uncertainty decomposition & real 2nd-read simulation
 │   ├── v2_phase2a_stream_extract.py                 # NCI IDC S3 streaming extraction of 803 LIDC CT series (64^3 1mm isotropic + Radiomics-38)
