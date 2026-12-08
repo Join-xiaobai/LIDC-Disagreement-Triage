@@ -58,11 +58,11 @@ Official reproducible codebase, patient-disjoint split manifests, master evaluat
 | Radiomics-38 | Dirichlet ($\alpha \ge 1$ floor) | 0.6470 ± 0.0092 | 0.5684 | 0.0395 | 0.5194 | 0.2587 |
 | Radiomics-38 | LightGBM | 0.6874 ± 0.0069 | 0.6691 | 0.0509 | 0.5163 | 0.2337 |
 | Radiomics-38 | Soft-KL | 0.7129 ± 0.0151 | 0.6509 | 0.0482 | 0.4977 | 0.2414 |
-| Radiomics-38 | **Ordinal-Var-KL (Ours)** | 0.7343 ± 0.0220 | 0.6813 | 0.0439 | 0.4946 | 0.2400 |
-| Radiomics-38 | **Deep-Ensemble (OrdVar-KL, Ours)** | **0.7383 ± 0.0066** | 0.6843 | 0.0453 | 0.4903 | 0.2337 |
 | 2.5D ResNet34d | Soft-KL (3-seed Ens) | 0.6764 | 0.6430 | **0.0172** | 0.5478 | 0.2696 |
 | 3D ResNetLite | Soft-KL (3-seed Ens) | 0.6961 | 0.6622 | 0.0212 | 0.5219 | 0.2525 |
-| **Pure CT Late-Ens (Ours)** | Cal-Weighted (`0.80/0.14/0.06`) | 0.7362 | **0.6882** | 0.0301 | 0.4966 | 0.2297 |
+| **Radiomics-38 (Ours)** | **Ordinal-Var-KL** | 0.7343 ± 0.0220 | 0.6813 | 0.0439 | 0.4946 | 0.2400 |
+| **Radiomics-38 (Ours)** | **Deep-Ensemble (OrdVar-KL)** | **0.7383 ± 0.0066** | 0.6843 | 0.0453 | 0.4903 | 0.2337 |
+| **Pure CT Late-Ens (Ours)** | **Cal-Weighted (`0.80/0.14/0.06`)** | 0.7362 | **0.6882** | 0.0301 | 0.4966 | 0.2297 |
 
 ### Track 2 (Single-Reader-to-Second-Read & Clean Multimodal Fusion; `1,213` Test Episodes)
 
