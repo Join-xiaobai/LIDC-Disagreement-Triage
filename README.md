@@ -1,205 +1,163 @@
-# MultiRater-Dirichlet: Evidential Deep Learning of Multi-Radiologist Diagnostic Disagreement in Pulmonary Nodule CT
+# Uncertainty-Calibrated Modeling of Multi-Radiologist Disagreement for Selective Second-Read Triage in Thoracic CT
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![PyTorch 2.0+](https://img.shields.io/badge/PyTorch-2.0%2B-orange.svg)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.1%2B-EE4C2C.svg)](https://pytorch.org/)
+[![TRIPOD+AI](https://img.shields.io/badge/Reporting-TRIPOD%2BAI-059669.svg)](https://www.tripod-statement.org/)
 
-> Official PyTorch implementation of the paper:  
-> **"Beyond Consensus Illusion: Evidential Dirichlet Deep Learning of Multi-Radiologist Diagnostic Disagreement in Pulmonary Nodule CT"**
+Official reproducible codebase, patient-disjoint split manifests, master evaluation tables, and 600 DPI publication figures for:
 
----
+> **Uncertainty-Calibrated Modeling of Multi-Radiologist Disagreement for Selective Second-Read Triage in Thoracic CT**  
+> Wanjun Ma<sup>1,\*</sup>, Cuicui Liu<sup>2</sup>, Yiting Zhou<sup>3</sup>, Xiwei Tang<sup>1,\*</sup>  
+> <sup>1</sup>School of Computer Science, Hunan First Normal University, Changsha, China  
+> <sup>2</sup>School of Artificial Intelligence, Changsha Medical University, Changsha, China  
+> <sup>3</sup>School of Computer Science and Technology, Changsha University of Science and Technology, Changsha, China  
+> <sup>\*</sup>Corresponding authors: `wanjun@hnfnu.edu.cn`, `2994501621@qq.com`
 
-## 📌 Overview
-
-Conventional medical artificial intelligence treats experienced radiologists as noisy labelers, compressing subjective ratings via majority voting or arithmetic rounding. Under this "consensus illusion", critical gray-zone boundaries and biological discordance are erased, compelling deterministic deep neural networks to produce hazardous overconfident predictions on high-stakes conflict lesions.
-
-**MultiRater-Dirichlet** confronts this foundational paradigm:
-1. **Second-Order Dirichlet Evidential Modeling**: Directly parameterizes conjugate Dirichlet priors over the 5-simplex, jointly capturing aleatoric visual noise and epistemic reader discordance.
-2. **Masked Variance Alignment ($\\mathcal{L}_{var}$)**: Introduces variance alignment loss strictly masked with $\\mathbb{I}(R_i \\ge 2)$, preventing unobserved single-reader nodules ($R=1$) from being penalized as zero-disagreement negatives.
-3. **Dual-Track Deployment**:
-   - **Track 1 (Autonomous CT-Only)**: Streams raw 3D CT volume voxels through a 3D volumetric convolutional network for fully autonomous initial screening.
-   - **Track 2 (Multimodal Assisted)**: Deeply fuses 3D volumetric embeddings with 17-dimensional radiological morphological priors (lobulation, spiculation, calcification, texture variance) for specialized collaborative decision support.
-4. **Human-AI Collaborative Triage**: Leverages Decision Curve Analysis (DCA) to demonstrate superior Standardized Net Triage Benefit across clinical referral thresholds ($p_t \\in [0.10, 0.50]$) by deferring the top 20% most contentious nodules to multidisciplinary tumor board review.
-
-<p align="center">
-  <img src="figures/fig1_study_framework.png?raw=true" width="95%" alt="Study Framework"/>
-</p>
+*(Note: An earlier prototype release is archived under git tag [`v1-archive`](../../tree/v1-archive). The `main` branch hosts the complete leakage-free, multi-cohort dual-track benchmark.)*
 
 ---
 
-## 🔬 Benchmark Results
+## Graphical Abstract
 
-All evaluations are conducted on a strictly patient-disjoint independent test set of 202 subjects ($N=507$ nodules, including 360 multi-reader nodules with $R_i \ge 2$) from the LIDC-IDRI multicenter cohort.
-
-### Table 1: Multi-Rater & SOTA Benchmark (Fixed Test Set Point Estimates, $N=507$)
-*Corresponds to Table 2 in manuscript. Single point estimates evaluated across the fixed independent test cohort.*
-
-| Category | Model / Method | Rating MSE ↓ | Pearson $r$ ↑ | ECE Calibration ↓ | Wasserstein EMD ↓ | Conflict AUROC ↑ | High-Disagree AUROC ↑ |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Deterministic** | Det-CE (Conventional Baseline) | 0.2636 | 0.8360 | 0.1395 | 0.5004 | 0.5564 | 0.4820 |
-| | Det-Reg (Scalar MSE Regression) | 0.2626 | 0.8377 | — | — | 0.5000 | 0.5000 |
-| **Probabilistic** | Heteroscedastic Gaussian | 0.2461 | 0.8483 | 0.0454 | 0.5195 | 0.7392 | 0.8045 |
-| | MultiRater-Ensemble (4-Head) | 0.2420 | 0.8555 | 0.4096 | 0.5134 | 0.5230 | 0.4822 |
-| **2024–2026 SOTA** | LDL-Net (*MedIA 2024*) | 0.2512 | 0.8447 | **0.0109** | 0.4945 | 0.7709 | 0.7861 |
-| | DP-CrowdNet (*CVPR 2024*) | **0.2351** | **0.8555** | 0.4027 | 0.5067 | 0.5371 | 0.4877 |
-| | A3-Net (*CVPR 2025*) | 0.2590 | 0.8394 | 0.1485 | 0.4975 | 0.7413 | 0.7261 |
-| | UCE-Net (*2025*) | 0.2515 | 0.8443 | 0.1201 | **0.4788** | 0.5481 | 0.5280 |
-| | KAN-adapted Baseline (*2024/2026*) | 0.2634 | 0.8371 | 0.0501 | 0.4963 | 0.7049 | 0.7309 |
-| **Proposed** | **MultiRater-Dirichlet (Ours)** | 0.2609 | 0.8439 | 0.0912 | 0.5017 | **0.7861** | **0.8440** |
-
-### Table 2: 3D Volumetric vs. Multimodal Architecture Ablation (3D Volumetric Test Subset, $N=33$)
-*Corresponds to Table 3 in manuscript. Evaluated on the dedicated patient-disjoint 3D volumetric test subset ($N=33$ nodules from subjects with extracted $32^3$ HU voxel cubes, across 161 total crops) to isolate the representational impact of pure 3D voxel modeling vs. 17-D morphological prior fusion.*
-
-| Architecture | Deployment Track | Rating MSE ↓ | Pearson $r$ ↑ | Conflict AUROC ↑ | Note / Key Clinical Insight |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **3D-Det-CE** | Track 1 (3D CT-Only) | 1.2073 | 0.0407 | 0.5556 | Deterministic voxel baseline without disagreement awareness |
-| **3D-Hetero-Gauss** | Track 1 (3D CT-Only) | 2.2653 | 0.0042 | 0.4444 | Unstable optimization under sample-constrained 3D voxel regime |
-| **3D-Dirichlet** | Track 1 (3D CT-Only) | 1.0125 | 0.1354 | 0.5463 | Pure voxel modeling struggles near chance without morphological grounding |
-| **Multimodal-Dirichlet** | Track 2 (3D + Morph) | **0.5324** | **0.7638** | **0.7731** | **+0.2268 AUROC boost** via fusion of 17-D morphometric priors |
-
-> **Key Clinical Insight**: Predicting fine-grained inter-radiologist disagreement directly from raw 3D CT voxel cubes without explicit morphological descriptors is inherently sample-constrained and close to chance level (Conflict AUROC 0.5463). Fusing 3D volumetric embeddings with 17-dimensional radiological morphological priors (spiculation, lobulation, margin sharpness, internal texture) grounds visual representations in established diagnostic signs, boosting Conflict AUROC to 0.7731.
-
-### Table 3: 1,000 Patient-Clustered Paired Bootstrap Statistical Significance
-*Corresponds to Table 4 in manuscript. Values represent mean and 95% confidence intervals derived from 1,000 cluster-aware bootstrap resamplings ($N=202$ subjects).*
-
-| Model / Metric | Conflict AUROC [95% CI] | High-Disagree AUROC [95% CI] | ECE Calibration [95% CI] |
-| :--- | :---: | :---: | :---: |
-| **Det-CE** | 0.5554 [0.4942, 0.6126] | 0.4812 [0.4215, 0.5420] | 0.1248 [0.0827, 0.1678] |
-| **Hetero-Gauss** | 0.7392 [0.6815, 0.7924] | 0.8045 [0.7580, 0.8490] | **0.0454 [0.0225, 0.0712]** |
-| **MultiRater-Dirichlet (Ours)** | **0.7865 [0.7335, 0.8368]** | **0.8439 [0.8041, 0.8814]** | 0.0937 [0.0565, 0.1346] |
-| **Paired Gain $\Delta$** | **+0.2311 [0.1562, 0.3058]** | **+0.3627 [0.3036, 0.4244]** | — |
-
-*Note on Cohort Partitions & Model Configurations:
-- **Primary Benchmark (Table 1 & Table 3)**: Evaluated on the complete independent test set ($N=507$ nodules from 202 subjects) utilizing standardized 17-dimensional radiological morphometric features. On this cohort, the proposed MultiRater-Dirichlet model attains a single-run point estimate Conflict AUROC of 0.7861 (Table 1 above / Table 2 in paper) and an empirical bootstrap mean of 0.7865 with 95% CI [0.7335, 0.8368] across 1,000 patient-clustered paired resamplings (Table 3 above / Table 4 in paper).
-- **3D Volumetric Ablation (Table 2)**: Evaluated on the dedicated patient-disjoint 3D volumetric test subset ($N=33$ nodules with extracted $32^3$ HU voxel cubes, across 161 total crops) to interrogate whether pure 3D CNNs can infer disagreement end-to-end from voxel cubes alone (0.5463) versus with multimodal prior fusion (0.7731).*
-
-*Note on Feature Ablations (Table 6 in paper): Feature ablations are conducted under a standardized, un-scheduled baseline training protocol to maintain strictly controlled relative comparison across feature drops, establishing an un-tuned baseline anchor of 0.7450 for the Full 17 Features configuration.*
-
-### ⚙️ Baseline Architecture Adaptation & Controlled Benchmarking Protocol
-
-A critical methodological requirement when evaluating multi-reader disagreement formulations is to isolate their loss objectives and uncertainty mechanisms from confounding variations in 3D deep backbone capacity (e.g., parameter scale, 3D kernel depth, or volumetric pretraining).
-
-- **Standardized Radiological Input Vector**: All multi-rater comparative architectures in Table 1 (LDL-Net, DP-CrowdNet, A3-Net, UCE-Net, KAN, and baselines) are evaluated on the standardized 17-dimensional radiological morphometric feature space of LIDC-IDRI (`subtlety`, `calcification`, `sphericity`, `margin`, `lobulation`, `spiculation`, `texture`, `internalStructure` means and standard deviations, plus nodule diameter and volume).
-- **Faithful Implementation of Published Loss Mechanics**:
-  - **LDL-Net (*MedIA 2024*)**: Implements label distribution learning on the probability 5-simplex via Kullback-Leibler divergence minimization against empirical radiologist rating distributions.
-  - **DP-CrowdNet (*CVPR 2024*)**: Implements diversified personalized multi-annotator prediction using 4 rater-specific embedding heads with permutation-invariant crowd loss.
-  - **A3-Net (*CVPR 2025*)**: Implements annotation ambiguity estimation with adaptive dynamic loss attenuation.
-  - **UCE-Net (*2025*)**: Implements dual-stream peer networks with symmetric discrepancy co-estimation.
-  - **KAN-adapted Baseline (*2024/2026*)**: Implements Kolmogorov-Arnold Networks parameterized by learnable B-spline activation functions.
-- **Independent 3D Volumetric Ablation (Table 2)**: The separate 3D evaluation (Table 2 above / Table 3 in paper) evaluates end-to-end 3D CNN voxel modeling (`Track 1: 3D CT-Only`) versus multimodal fusion with morphometric priors (`Track 2: 3D + Morph`), demonstrating that pure voxel cubes struggle to learn disagreement without morphological guidance (Conflict AUROC 0.5463), whereas multimodal fusion achieves 0.7731.
+![Graphical Abstract](figures/graphical_abstract.png)
 
 ---
 
-## 📁 Repository Structure
+## Key Methodological & Clinical Informatics Findings
 
-```bash
+1. **Leakage-Free Cohort Audit (`N = 2,651` nodules, `1,010` patients in LIDC-IDRI):**
+   - Strictly separates single-reader detection-only nodules (`R = 1`, `n = 771`, `29.1%`) from multi-reader malignancy characterization (`R >= 2`, `n = 1,880` nodules across `803` CT series and `796` patients; strict patient-disjoint 70/10/20 split).
+   - Quantifies a **9.8-fold mechanical inflation** in unadjusted nodule-level conflict (`3.7%` at `R = 2` to `36.2%` at `R = 4`) versus a stable unbiased pairwise major-disagreement rate (`19.6%`, range `14.3%–23.3%`).
+2. **Uncertainty Decomposition & Unconstrained *Ordinal-Var-KL*:**
+   - Standard evidential epistemic vacuity (`K/S`) performs at chance for inter-radiologist disagreement (`AUROC 0.4536` in B1 / `0.4999` in B2), confirming that expert disagreement is **aleatoric ordinal dispersion** rather than out-of-distribution input.
+   - Enforcing the standard Dirichlet floor ($\alpha_k \ge 1$) degrades pure-CT Radiomics-38 discrimination by `-0.0873` AUROC (`0.6470` vs. `0.7343`). Removing this floor via unconstrained ***Ordinal-Var-KL*** achieves `0.7383` AUROC (`Deep-Ensemble`, `P < 0.001` vs. Det-CE `0.5719`; `P = 0.014` vs. LightGBM `0.6874`) with tight calibration (`Soft-ECE 0.0172–0.0453`).
+3. **Dual-Level Selective Second-Read Triage (Zero Ground-Truth Replacement):**
+   - **Instance-Level Active Second-Read Loop (Track 2, `n = 1,213` test episodes):** Deferring the top `20%` highest ordinal-variance reports to an **actual held-out second LIDC radiologist** captures **`49.0%`** of major disagreements (**`3.45×`** the conventional rule of double-reading indeterminate score-3 reports, `14.2%`). At `30%` budget, capture reaches **`63.9%`** and lowers strictly unseen remaining-panel (`R >= 3`) MSE from `1.1577` to **`0.9117`**.
+   - **Profile-Level Interpretable CART Audit:** A depth-3 decision tree (fit strictly on Train+Cal) stratifies held-out Test major-disagreement risk across a **`+50.7 pp`** spread (`95% CI [36.7, 63.6]`, `P < 0.001`): non-spiculated suspicious nodules (`score 5, spic <= 3`: **`76.8%`**; `score 4, spic <= 3`: **`58.3%`**) vs. subtle score-3 nodules (**`26.1%`**, `0.0%` direct cross-camp conflict).
+4. **Cross-Vendor Generalization, Official Pathology, & Deployment Safety Guardrails:**
+   - **4-Vendor Zero-Shot LOMO (Pure CT):** Consistently beats Det-CE by `+0.130` to `+0.293` AUROC across GE (`0.6814`), Siemens (`0.6685`), Philips (`0.6736`), and Toshiba (`0.7754`).
+   - **Official LIDC Biopsy/Surgery Pathology (`n = 112` patients):** Pure CT malignancy AUROC (`0.7602`) matches 4-radiologist consensus (`0.7481`). Crucially, visual disagreement uncertainty does **not** detect unanimous radiologist pathology errors (`AUROC 0.311–0.406`), establishing a governance boundary: peer-review triage only, never standalone biopsy exemption.
+   - **Zero-Shot External Cohorts:** On SPIE-AAPM LUNGx (`n = 73` Philips CT pathology nodules), 3D ResNetLite (`Soft-KL`) generalizes strongest (`AUROC 0.7177` vs. 2.5D `0.6824` and Radiomics-38 `0.5811`). On NSCLC-Radiomics-Interobserver1 (`n = 21` Stage III tumors, `157×` larger median volume), tumor-scale shift inverts spatial Dice correlation (`rho = -0.6961, P = 0.0005`), motivating an automated `3–30 mm` Fleischner size gate.
+
+---
+
+## Study Overview (Figure 1)
+
+![Figure 1: End-to-End Leakage-Free Study Framework](figures/fig1_study_framework.png)
+
+---
+
+## Summary of Main Benchmark Results
+
+### Track 1 (Pure Pre-Read CT, Zero Radiologist Input; `N = 1,880` `R >= 2` Nodules, `374` Test)
+
+| Model Family | Uncertainty Head | Gap>=2 AUROC | Conflict AUROC | Soft-ECE | EMD | MSE |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Radiomics-38 | Det-CE (Entropy) | 0.5719 ± 0.0147 | 0.5607 | 0.1843 | 0.5072 | 0.2467 |
+| Radiomics-38 | Dirichlet ($\alpha \ge 1$ floor) | 0.6470 ± 0.0092 | 0.5684 | 0.0395 | 0.5194 | 0.2587 |
+| Radiomics-38 | LightGBM | 0.6874 ± 0.0069 | 0.6691 | 0.0509 | 0.5163 | 0.2337 |
+| Radiomics-38 | **Ordinal-Var-KL (Unconstrained)** | 0.7343 ± 0.0220 | 0.6813 | 0.0439 | 0.4946 | 0.2400 |
+| Radiomics-38 | **Deep-Ensemble (OrdVar-KL)** | **0.7383 ± 0.0066** | 0.6843 | 0.0453 | 0.4903 | 0.2337 |
+| 2.5D ResNet34d | Soft-KL (3-seed Ens) | 0.6764 | 0.6430 | **0.0172** | 0.5478 | 0.2696 |
+| 3D ResNetLite | Soft-KL (3-seed Ens) | 0.6961 | 0.6622 | 0.0212 | 0.5219 | 0.2525 |
+| **Pure CT Late-Ens** | Cal-Weighted (`0.80/0.14/0.06`) | 0.7362 | **0.6882** | 0.0301 | 0.4966 | **0.2297** |
+
+### Track 2 (Single-Reader-to-Second-Read & Clean Multimodal Fusion; `1,213` Test Episodes)
+
+| Setting | Best Model | Gap>=2 AUROC | Conflict AUROC | Soft-ECE | MSE / AURC |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **B1 (R1 Morph Only, 13 feat)** | Evidential-Dirichlet (OrdVar) | **0.7130 ± 0.0061** | 0.6853 | 0.0635 | R1 AURC **0.7709** |
+| **B2 (R1 Full Report, 14 feat)** | Evidential-Dirichlet (OrdVar) | **0.7911 ± 0.0030** | 0.7258 | 0.0399 | R1 AURC **0.5751** |
+| **MM-B1 Clean (CT + R1 Morph, 51 feat)** | Deep-Ensemble (OrdVar-KL) | **0.7392 ± 0.0030** | **0.7127** | **0.0233** | MSE **0.2971** |
+| **MM-B2 Clean (CT + R1 Full, 52 feat)** | LightGBM / Deep-Ensemble | **0.7899** / 0.7570 | **0.7181** / 0.7148 | 0.0440 / **0.0284** | MSE 0.3237 / **0.3003** |
+
+---
+
+## Repository Structure
+
+```text
 MultiRater-Dirichlet/
-├── configs/
-│   └── default.yaml                  # Experiment & training configuration
+├── code/
+│   ├── v2_phase1_leakage_free_audit.py              # Track 2 single-reader benchmark, uncertainty decomposition & real 2nd-read simulation
+│   ├── v2_phase2a_stream_extract.py                 # NCI IDC S3 streaming extraction of 803 LIDC CT series (64^3 1mm isotropic + Radiomics-38)
+│   ├── v2_phase2a_external_extract.py               # Matching extraction for SPIE-AAPM LUNGx (n=73) & NSCLC-Interobserver1 (n=21)
+│   ├── v2_phase2b_full_gpu_pipeline.py              # Track 1 & 2 full GPU training (Radiomics-38, 2.5D ResNet34d, 3D ResNetLite, 4-vendor LOMO, pathology)
+│   ├── v2_phase2c_clean_polish.py                   # Unconstrained Ordinal-Var-KL, 3-seed Soft-KL CNNs, clean multimodal fusion, external validation & Grad-CAM
+│   ├── v2_profile_tree_and_table1.py                # Table 1 baseline cohort stats & depth-3 CART profile tree auditing
+│   ├── v2_generate_fig1_framework.py                # 600 DPI Figure 1 (study framework) & Graphical Abstract
+│   ├── v2_generate_figures_and_tables.py            # 600 DPI Figures 2, 4, 5, 6 & single-source LaTeX macros
+│   └── v2_generate_fig6_and_graphical_abstract.py   # 600 DPI Figure 3 (profile decision tree)
 ├── data/
-│   ├── patient_splits.json           # Patient-disjoint 70/10/20 split definitions
-│   ├── nodules_metadata.csv          # Comprehensive nodule metadata, ratings & conflicts
-│   └── sample_crops/                 # Sample 3D nodule volumes (.npz) for immediate testing
-├── figures/                          # Publication-grade figures (PNG/PDF)
-│   ├── fig1_study_framework.png
-│   ├── fig2_disagreement_distribution.png
-│   ├── fig3_dca_net_benefit.png
-│   ├── fig4_feature_ablation.png
-│   └── fig5_qualitative_case_studies.png
-├── scripts/                          # Self-contained reproducible execution scripts
-│   ├── 01_audit_and_split_cohort.py  # LIDC-IDRI XML audit and patient-disjoint partitioning
-│   ├── 02_train_multirater_baselines.py # Classical & 2024-2026 SOTA benchmarking
-│   ├── 03_train_3d_multimodal.py     # Track 1 & Track 2 3D volumetric learning
-│   ├── 04_evaluate_calibration_dca.py # ECE, DCA Net Benefit & 1000 Bootstrap CIs
-│   ├── 05_ablation_and_subgroups.py  # Feature ablations & clinical subgroup breakdown
-│   └── 06_generate_figures.py        # Publication figure rendering
-├── src/
-│   ├── models/                       # Model architectures
-│   │   ├── dirichlet_net.py          # Evidential Dirichlet, Digamma loss & masked var loss
-│   │   ├── backbones.py              # 3D CNN & Fast-KAN spline layers
-│   │   └── baselines.py              # Baselines (Det-CE, Hetero-Gauss, A3-Net, UCE-Net, KAN)
-│   ├── data/
-│   │   └── lidc_dataset.py           # Datasets, 3D volume loaders & tabular encoders
-│   ├── metrics/
-│   │   ├── evaluation.py             # ECE, EMD, conflict AUROC & paired bootstrap
-│   │   └── dca.py                    # Decision Curve Analysis & collaborative triage
-│   └── utils/
-│       └── plotting.py               # Radar charts, paired bar charts & DCA visualization
-├── requirements.txt                  # Python dependencies
-├── LICENSE                           # MIT License
-└── README.md
+│   ├── patient_splits.json                          # Exact patient-disjoint 70/10/20 split manifest (1,010 patients, seed=20260921)
+│   └── nodules_metadata.csv                         # Full 2,651-nodule LIDC-IDRI metadata table
+├── results/
+│   ├── PHASE1_LEAKAGE_FREE_RESULTS.json             # Track 2 decomposition, bootstrap CIs & real second-read triage metrics
+│   ├── PHASE2B_MASTER_RESULTS.json                  # Full GPU Track 1, LOMO & pathology metrics
+│   ├── PHASE2C_POLISH_RESULTS.json                  # Unconstrained Ordinal-Var-KL, clean multimodal, LUNGx/NSCLC & Grad-CAM metrics
+│   ├── TABLE1_AND_PROFILE_TREE.json                 # Table 1 cohort characteristics & 7-profile CART tree audit
+│   ├── results_master.json                          # Consolidated single-source master metrics JSON
+│   └── fig5_real_gradcam_softkl.npz                 # Real 2.5D Soft-KL ResNet34d Grad-CAM inference arrays
+├── figures/                                         # All 600 DPI manuscript figures (fig1–fig6 + graphical_abstract)
+├── requirements.txt
+└── LICENSE
 ```
 
 ---
 
-## ⚡ Quick Start
+## Reproduction Workflow
 
 ### 1. Environment Setup
 
 ```bash
-git clone https://github.com/Join-xiaobai/MultiRater-Dirichlet.git
-cd MultiRater-Dirichlet
-
-conda create -n multirater python=3.10 -y
-conda activate multirater
 pip install -r requirements.txt
 ```
 
-### 2. Immediate Reproduction (No 100 GB DICOM Download Required)
+### 2. Public Imaging Datasets (TCIA / NCI IDC)
 
-We provide pre-computed nodule metadata (`data/nodules_metadata.csv`), patient-disjoint split indices (`data/patient_splits.json`), and sample 3D nodule crops (`data/sample_crops/`), allowing you to reproduce all core benchmarks immediately:
+All imaging cohorts are publicly accessible without institutional restrictions:
+- **LIDC-IDRI**: DOI [`10.7937/K9/TCIA.2015.LO9QL9SX`](https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX) (streamed via NCI IDC S3)
+- **SPIE-AAPM LUNGx**: DOI [`10.7937/K9/TCIA.2015.UZLSU3FL`](https://doi.org/10.7937/K9/TCIA.2015.UZLSU3FL)
+- **NSCLC-Radiomics-Interobserver1**: DOI [`10.7937/tcia.2019.cwvlpd26`](https://doi.org/10.7937/tcia.2019.cwvlpd26)
+
+### 3. Running the Pipelines & Regenerating Figures
 
 ```bash
-# 1. Run 2024-2026 SOTA and classical baseline benchmarks
-python scripts/02_train_multirater_baselines.py
+# Phase 1: Zero-leakage cohort audit, Track 2 decomposition, and real second-read simulation
+python code/v2_phase1_leakage_free_audit.py
 
-# 2. Evaluate Calibration (ECE) and Decision Curve Analysis (DCA) with 1,000 Bootstrap CIs
-python scripts/04_evaluate_calibration_dca.py
+# Phase 2A: Stream LIDC-IDRI (803 R>=2 CT series) and external cohorts into 64^3 1mm isotropic crops + Radiomics-38
+python code/v2_phase2a_stream_extract.py
+python code/v2_phase2a_external_extract.py
 
-# 3. Run feature group ablations and clinical subgroup stratification
-python scripts/05_ablation_and_subgroups.py
+# Phase 2B–2C: Full Track 1 / Track 2 GPU benchmarks, Ordinal-Var-KL, 4-vendor LOMO, official pathology & external validation
+python code/v2_phase2b_full_gpu_pipeline.py
+python code/v2_phase2c_clean_polish.py
 
-# 4. Re-generate publication figures
-python scripts/06_generate_figures.py
-```
+# Table 1 cohort audit & depth-3 CART profile decision tree
+python code/v2_profile_tree_and_table1.py
 
-### 3. Full End-to-End Pipeline from Raw TCIA DICOM
-
-To extract from the full LIDC-IDRI cohort (1,018 scans across 1,010 patients):
-1. Download LIDC-IDRI DICOM images from the [Cancer Imaging Archive (TCIA)](https://wiki.cancerimagingarchive.net/display/Public/LIDC-IDRI).
-2. Configure `pylidc` configuration file `~/.pylidcrc` pointing to the DICOM directory.
-3. Run cohort extraction and patient-disjoint partitioning:
-```bash
-python scripts/01_audit_and_split_cohort.py --data_dir /path/to/LIDC-IDRI
-```
-4. Train the 3D CT volumetric network:
-```bash
-python scripts/03_train_3d_multimodal.py --crops_dir /path/to/extracted_crops
+# Regenerate all 600 DPI manuscript figures from results/
+python code/v2_generate_fig1_framework.py --results_dir results --out_dir figures
+python code/v2_generate_figures_and_tables.py --results_dir results --writing_dir figures --figures_only
 ```
 
 ---
 
-## 🩺 Clinical Collaboration & Decision Curve Analysis
+## Publication Figures (600 DPI)
 
-The framework introduces an uncertainty-gated human-AI triage strategy:
-- **Autonomous Clearance**: For the 80% confident predictions, AI independently recommends annual routine screening (low risk) or expedited clinical referral (high risk).
-- **MDT Deferral**: For the top 20% most contentious nodules (characterized by high epistemic uncertainty $U_i$), the system abstains and defers to multidisciplinary tumor board review.
-
-<p align="center">
-  <img src="figures/fig3_dca_net_benefit.png?raw=true" width="60%" alt="Decision Curve Analysis"/>
-</p>
-
-Decision Curve Analysis demonstrates that this collaborative strategy delivers superior Standardized Net Triage Benefit across all operational clinical referral thresholds ($p_t \in [0.10, 0.50]$) compared to "Refer All", "Refer None", or autonomous deterministic AI.
-
----
-
-## 📖 Citation
-
-If you find this work or codebase helpful in your research, please reference:
-> **Beyond Consensus Illusion: Evidential Dirichlet Deep Learning of Multi-Radiologist Diagnostic Disagreement in Pulmonary Nodule CT**
+| Figure | Description | File |
+| :--- | :--- | :--- |
+| **Graphical Abstract** | Visual summary of leakage-free audit, *Ordinal-Var-KL*, dual-level triage, and guardrails | [`figures/graphical_abstract.png`](figures/graphical_abstract.png) |
+| **Figure 1** | End-to-end leakage-free dual-track study framework | [`figures/fig1_study_framework.png`](figures/fig1_study_framework.png) |
+| **Figure 2** | Cohort confounding audit (`a–b`), uncertainty decomposition (`c`), and real 2nd-read triage (`d–e`) | [`figures/fig2_audit_decomp_triage.png`](figures/fig2_audit_decomp_triage.png) |
+| **Figure 3** | Track 2 profile-level interpretable CART decision tree & held-out test risk stratification | [`figures/fig3_profile_decision_tree.png`](figures/fig3_profile_decision_tree.png) |
+| **Figure 4** | Full-cohort Track 1 pure pre-read CT & Track 2 clean multimodal benchmarks | [`figures/fig4_purect_and_multimodal_benchmark.png`](figures/fig4_purect_and_multimodal_benchmark.png) |
+| **Figure 5** | 4-vendor LOMO generalization, acquisition subgroups, official pathology, and external LUNGx | [`figures/fig5_generalization_lomo_pathology_external.png`](figures/fig5_generalization_lomo_pathology_external.png) |
+| **Figure 6** | Cross-vendor real-inference 2.5D Soft-KL ResNet34d Grad-CAM case studies | [`figures/fig6_real_gradcam_cases.png`](figures/fig6_real_gradcam_cases.png) |
 
 ---
 
-## 📄 License
+## License
 
-This repository is released under the [MIT License](LICENSE).
+This project is released under the [MIT License](LICENSE). All imaging datasets remain governed by their respective TCIA/NCI IDC open data use agreements.
