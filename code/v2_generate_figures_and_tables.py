@@ -502,13 +502,14 @@ def plot_fig5_real_gradcam(p2c, gradcam_npz, out_dir):
         return
     arrs = np.load(gradcam_npz)
     n = min(len(cases), 4)
-    fig, axes = plt.subplots(2, n, figsize=(3.35 * n, 6.1))
+    fig, axes = plt.subplots(2, n, figsize=(3.35 * n + 0.85, 6.2))
     role_titles = [
         "(a) High-Agreement Benign",
         "(b) High-Agreement Malignant",
         "(c) Direct Clinical Conflict #1",
         "(d) Direct Clinical Conflict #2",
     ]
+    cam_im = None
     for i in range(n):
         c = cases[i]
         tag = c["tag"]
@@ -523,13 +524,18 @@ def plot_fig5_real_gradcam(p2c, gradcam_npz, out_dir):
         axes[0, i].axis("off")
 
         axes[1, i].imshow(sl, cmap="gray", vmin=0, vmax=1)
-        axes[1, i].imshow(cam, cmap="jet", alpha=0.40)
+        cam_im = axes[1, i].imshow(cam, cmap="turbo", vmin=0.0, vmax=1.0, alpha=0.42)
         axes[1, i].set_title(
             f"2.5D Pred Mean={c['pred_mean_25d']:.2f} | OrdVar={c['pred_unc_25d']:.2f}\n3D Seg Pairwise Dice={c['seg_mean_pairwise_dice']:.2f}",
             fontsize=8.2
         )
         axes[1, i].axis("off")
-    fig.tight_layout()
+    fig.subplots_adjust(left=0.02, right=0.90, top=0.88, bottom=0.03, wspace=0.14, hspace=0.26)
+    pos_bot = axes[1, -1].get_position()
+    cax = fig.add_axes([0.915, pos_bot.y0, 0.016, pos_bot.height])
+    cbar = fig.colorbar(cam_im, cax=cax, ticks=[0.0, 0.5, 1.0])
+    cbar.ax.tick_params(labelsize=8.2)
+    cbar.set_label("Per-panel normalized\nGrad-CAM", fontsize=8.4, labelpad=6)
     save_fig(fig, out_dir, "fig6_real_gradcam_cases")
 
 
