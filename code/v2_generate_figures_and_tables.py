@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Phase 3 Automated, Zero-Hardcoding Publication Figure, Table & LaTeX Macro Generator (JAMIA Edition).
+Phase 3 Automated, Zero-Hardcoding Publication Figure, Table & LaTeX Macro Generator.
 
 Reads:
   - results/PHASE1_LEAKAGE_FREE_RESULTS.json

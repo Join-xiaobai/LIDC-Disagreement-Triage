@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Generate Fig. 6 (MED3pa-inspired Track 2 Profile-Level Interpretable Disagreement Tree)
-and JAMIA Graphical Abstract with zero text overlap, and update 06-writing/en/results_macros.tex.
+Generate Fig. 3 (MED3pa-inspired Track 2 Profile-Level Interpretable Disagreement Tree)
+and Graphical Abstract with zero text overlap, and update manuscript metric macros.
 """
 
 import json
