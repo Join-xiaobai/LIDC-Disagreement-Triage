@@ -1,165 +1,141 @@
-# Uncertainty-Calibrated Modeling of Multi-Radiologist Disagreement for Selective Second-Read Triage in Thoracic CT
+# Breaking the Dirichlet Floor: Dispersion-Regularized Multi-Annotator Ambiguity Modeling Across Natural Images and Volumetric CT
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.1%2B-EE4C2C.svg)](https://pytorch.org/)
-[![TRIPOD+AI](https://img.shields.io/badge/Reporting-TRIPOD%2BAI-059669.svg)](https://www.tripod-statement.org/)
 
-Official reproducible codebase, patient-disjoint split manifests, master evaluation tables, and 600 DPI publication figures for:
+Official reproducible codebase, patient-disjoint split manifests, 5-seed full-convergence JSON benchmarks, and 600 DPI publication figures for:
 
-> **Uncertainty-Calibrated Modeling of Multi-Radiologist Disagreement for Selective Second-Read Triage in Thoracic CT**  
-> Wanjun Ma<sup>1,\*</sup>, Wenjun Li<sup>2</sup>, Yiting Zhou<sup>2</sup>, Wei Shi<sup>3,\*</sup>, Xiwei Tang<sup>1,\*</sup>  
-> <sup>1</sup>School of Computer Science, Hunan First Normal University, Changsha, China  
-> <sup>2</sup>School of Computer Science and Technology, Changsha University of Science and Technology, Changsha, China  
-> <sup>3</sup>School of Artificial Intelligence, Changsha Medical University, Changsha, China  
-> <sup>\*</sup>Corresponding authors: `wanjun@hnfnu.edu.cn`, `shiwei@csmu.edu.cn`, `2994501621@qq.com`
+> **Breaking the Dirichlet Floor: Dispersion-Regularized Multi-Annotator Ambiguity Modeling Across Natural Images and Volumetric CT**  
+> Wanjun Ma<sup>1,\*</sup>, Ding Deng<sup>1</sup>, Mingxuan He<sup>1</sup>, Yiting Zhou<sup>2</sup>, Wei Shi<sup>3,\*</sup>  
+> <sup>1</sup>School of Computer Science, Hunan First Normal University, Changsha 410205, Hunan, China  
+> <sup>2</sup>School of Computer Science and Technology, Changsha University of Science and Technology, Changsha 410114, Hunan, China  
+> <sup>3</sup>School of Artificial Intelligence, Changsha Medical University, Changsha 410219, Hunan, China  
+> <sup>\*</sup>Corresponding authors: `wanjun@hnfnu.edu.cn`, `shiwei@csmu.edu.cn`
 
-*(Note: An earlier prototype release is archived under git tag [`v1-archive`](../../tree/v1-archive). The `main` branch hosts the complete leakage-free, multi-cohort dual-track benchmark.)*
-
----
-
-## Graphical Abstract
-
-![Graphical Abstract](figures/graphical_abstract.png)
+*(Previous project milestones are preserved under git tags [`v1-archive`](../../tree/v1-archive) and [`v2-archive`](../../tree/v2-archive). The `main` branch hosts the unified cross-domain DispKL + MGA-Net benchmark.)*
 
 ---
 
-## Key Methodological & Clinical Informatics Findings
+## Overview & Framework (Figure 1)
 
-1. **Leakage-Free Cohort Audit (`N = 2,651` nodules, `1,010` patients in LIDC-IDRI):**
-   - Strictly separates single-reader detection-only nodules (`R = 1`, `n = 771`, `29.1%`) from multi-reader malignancy characterization (`R >= 2`, `n = 1,880` nodules across `803` CT series and `796` patients; strict patient-disjoint 70/10/20 split).
-   - Quantifies a **9.8-fold mechanical inflation** in unadjusted nodule-level conflict (`3.7%` at `R = 2` to `36.2%` at `R = 4`) versus a stable unbiased pairwise major-disagreement rate (`19.6%`, range `14.3%–23.3%`).
-2. **Uncertainty Decomposition & Unconstrained *Ordinal-Var-KL*:**
-   - Standard evidential epistemic vacuity (`K/S`) performs at chance for inter-radiologist disagreement (`AUROC 0.4536` in B1 / `0.4999` in B2), confirming that expert disagreement is **aleatoric ordinal dispersion** rather than out-of-distribution input.
-   - Enforcing the standard Dirichlet floor ($\alpha_k \ge 1$) degrades pure-CT Radiomics-38 discrimination by `-0.0873` AUROC (`0.6470` vs. `0.7343`). Removing this floor via unconstrained ***Ordinal-Var-KL*** achieves `0.7383` AUROC (`Deep-Ensemble`, `P < 0.001` vs. Det-CE `0.5719`; `P = 0.014` vs. LightGBM `0.6874`) with tight calibration (`Soft-ECE 0.0172–0.0453`).
-3. **Dual-Level Selective Second-Read Triage (Zero Ground-Truth Replacement):**
-   - **Instance-Level Active Second-Read Loop (Track 2, `n = 1,213` test episodes):** Deferring the top `20%` highest ordinal-variance reports to an **actual held-out second LIDC radiologist** captures **`49.0%`** of major disagreements (**`3.45×`** the conventional rule of double-reading indeterminate score-3 reports, `14.2%`). At `30%` budget, capture reaches **`63.9%`** and lowers strictly unseen remaining-panel (`R >= 3`) MSE from `1.1577` to **`0.9117`**.
-   - **Profile-Level Interpretable CART Audit:** A depth-3 decision tree (fit strictly on Train+Cal) stratifies held-out Test major-disagreement risk across a **`+50.7 pp`** spread (`95% CI [36.7, 63.6]`, `P < 0.001`): non-spiculated suspicious nodules (`score 5, spic <= 3`: **`76.8%`**; `score 4, spic <= 3`: **`58.3%`**) vs. subtle score-3 nodules (**`26.1%`**, `0.0%` direct cross-camp conflict).
-4. **Cross-Vendor Generalization, Official Pathology, & Deployment Safety Guardrails:**
-   - **4-Vendor Zero-Shot LOMO (Pure CT):** Consistently beats Det-CE by `+0.130` to `+0.293` AUROC across GE (`0.6814`), Siemens (`0.6685`), Philips (`0.6736`), and Toshiba (`0.7754`).
-   - **Official LIDC Biopsy/Surgery Pathology (`n = 112` patients):** Pure CT malignancy AUROC (`0.7602`) matches 4-radiologist consensus (`0.7481`). Crucially, visual disagreement uncertainty does **not** detect unanimous radiologist pathology errors (`AUROC 0.311–0.406`), establishing a governance boundary: peer-review triage only, never standalone biopsy exemption.
-   - **Zero-Shot External Cohorts:** On SPIE-AAPM LUNGx (`n = 73` Philips CT pathology nodules), 3D ResNetLite (`Soft-KL`) generalizes strongest (`AUROC 0.7177` vs. 2.5D `0.6824` and Radiomics-38 `0.5811`). On NSCLC-Radiomics-Interobserver1 (`n = 21` Stage III tumors, `157×` larger median volume), tumor-scale shift inverts spatial Dice correlation (`rho = -0.6961, P = 0.0005`), motivating an automated `3–30 mm` Fleischner size gate.
+![Unified Framework and MGA-Net](figures/fig1_framework.png)
+
+### Key Contributions
+
+1. **Theorem 1 (Dirichlet Floor Distortion):** Under the canonical evidential parameterization $\alpha_k = e_k + 1$ with vacuity $u = K/S$, the predictive mean follows the convex mixture $\hat{p} = (1-u)q + u\bar{p}_U$. On ordinal rating scales $\{1,\dots,5\}$, this floor simultaneously inflates unanimous extreme-class variance to $\mathrm{Var}_U(u) = 6u - 4u^2$ and compresses bimodal conflict variance to $\mathrm{Var}_C(u) = 4 - 2u$, quadratically collapsing the ordinal separation margin to $\Delta_{\mathrm{ord}}(u) = 4(1-u)^2$ (verified numerically to $1.33 \times 10^{-15}$).
+2. **Floor-Free Dispersion-Regularized KL (*DispKL*):** Eliminates the $\alpha_k \ge 1$ floor and supervises both the full soft distribution and task-matched dispersion moments (normalized entropy & Gini dispersion for nominal benchmarks; ordinal variance, 1-Wasserstein EMD, and mean alignment for ordinal scales) with a lightweight auxiliary dispersion residual head.
+3. **Multi-Scale Gated Cross-Modal Attention (*MGA-Net*):** Fuses a tri-planar 2.5D Swin-Tiny transformer, a GPU morphological perilesional ring encoder, a 3D volumetric CNN, and standardized 38-D radiomics under modality dropout ($p=0.15$). Pure visual `MGA-Visual-3D` already matches or exceeds 38-D radiomics on Direct-Conflict AUROC (`0.7201` vs. `0.7005`), variance correlation (`0.4033` vs. `0.3950`), EMD (`0.5000` vs. `0.5032`), and Consensus AUC (`0.8598` vs. `0.8395`).
+4. **Cross-Domain 5-Seed Verification & Spatial–Semantic Decoupling Audit:** Validated across 5 full-convergence random seeds (`42, 102, 202, 302, 402`) on CIFAR-10H (DINOv3-ConvNeXt-Tiny & ResNet34d), FER+ (ConvNeXtV2-Tiny), LIDC-IDRI ($n=1,880$), 4-vendor Leave-One-Manufacturer-Out (LOMO), external SPIE-AAPM LUNGx ($n=73$), and NSCLC-Radiomics-Interobserver1 ($n=21$), revealing near-zero coupling between spatial contour disagreement ($1-\text{Dice}$) and semantic malignancy disagreement ($\rho_{\text{partial}} = -0.040$).
 
 ---
 
-## Study Overview (Figure 1)
+## Summary of 5-Seed Experimental Results
 
-![Figure 1: End-to-End Leakage-Free Study Framework](figures/fig1_study_framework.png)
+### 1. Natural-Image Multi-Annotator Benchmarks (Table 1 / Figure 3)
 
----
+| Objective | CIFAR-10H (DINOv3-ConvNeXt-Tiny) DisAUROC / KL / Soft-ECE | CIFAR-10H (ResNet34d) DisAUROC / KL / Soft-ECE | FER+ (ConvNeXtV2-Tiny) DisAUROC / KL / Soft-ECE |
+| :--- | :---: | :---: | :---: |
+| Hard-CE | `0.7476 ± 0.0110` / `0.3712` / `0.0686` | `0.7330 ± 0.0080` / `0.3976` / `0.0725` | `0.8026 ± 0.0040` / `0.5790` / `0.0977` |
+| Label-Smoothing | `0.6752 ± 0.0079` / `0.3510` / `0.0884` | `0.6698 ± 0.0077` / `0.3563` / `0.0906` | `0.7779 ± 0.0038` / `0.4090` / `0.0720` |
+| Deep-Ensemble | `0.7920 ± 0.0074` / `0.2994` / `0.0480` | `0.7852 ± 0.0063` / `0.3082` / `0.0522` | `0.8149 ± 0.0030` / `0.4651` / `0.0721` |
+| CrowdLayer-CM | `0.7802 ± 0.0065` / `0.3127` / `0.0558` | `0.7706 ± 0.0045` / `0.3199` / `0.0557` | `0.8477 ± 0.0029` / `0.3536` / `0.0258` |
+| Soft-KL | `0.8229 ± 0.0085` / `0.2286` / `0.0161` | `0.8278 ± 0.0042` / `0.2202` / `0.0138` | `0.8403 ± 0.0024` / `0.3119` / `0.0156` |
+| EDL (NeurIPS 2018) | `0.7526 ± 0.0149` / `0.3435` / `0.1303` | `0.7556 ± 0.0110` / `0.3316` / `0.1258` | `0.8373 ± 0.0037` / `0.3991` / `0.1190` |
+| R-EDL (ICLR 2024) | `0.8392 ± 0.0077` / `0.2279` / `0.0211` | `0.8405 ± 0.0030` / `0.2229` / `0.0185` | `0.8445 ± 0.0024` / `0.3143` / `0.0162` |
+| F-EDL (NeurIPS 2025) | `0.8107 ± 0.0088` / `0.2759` / `0.0891` | `0.7998 ± 0.0056` / `0.2747` / `0.0885` | **`0.8565 ± 0.0023`** / `0.3584` / `0.0789` |
+| MPU-EDL (ICLR 2026) | `0.8168 ± 0.0068` / `0.2336` / `0.0217` | `0.8194 ± 0.0043` / `0.2271` / `0.0219` | `0.8550 ± 0.0014` / `0.3144` / `0.0177` |
+| ED-PLL (CVPR 2026) | `0.7795 ± 0.0117` / `0.2899` / `0.0956` | `0.7797 ± 0.0081` / `0.2869` / `0.0926` | `0.8319 ± 0.0011` / `0.3694` / `0.0968` |
+| **DispKL (Ours)** | **`0.8470 ± 0.0057`** / **`0.2149`** / **`0.0121`** | **`0.8466 ± 0.0056`** / **`0.2062`** / **`0.0093`** | `0.8483 ± 0.0015` / **`0.3049`** / **`0.0129`** |
 
-## Summary of Main Benchmark Results
+### 2. Volumetric Thoracic CT — LIDC-IDRI 14-Objective SOTA Benchmark on Swin-Tiny MGA-Net (Table 3 / Figure 4)
 
-### Track 1 (Pure Pre-Read CT, Zero Radiologist Input; `N = 1,880` `R >= 2` Nodules, `374` Test)
+| Objective | DisAUROC | Direct-Conflict AUROC | Variance Spearman $\rho$ | Selective Risk (AURC $\downarrow$) | Bootstrap $p$ vs. DispKL |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Hard-CE | `0.6790 ± 0.0171` | `0.6594` | `0.2867` | `0.2749` | `0.016` |
+| Deep-Ensemble | `0.6760 ± 0.0102` | `0.6645` | `0.2921` | `0.2860` | `0.014` |
+| Soft-KL | `0.7105 ± 0.0068` | `0.7037` | `0.3653` | `0.2587` | `0.020` |
+| CORAL | `0.7214 ± 0.0052` | `0.7082` | `0.3863` | `0.2572` | — |
+| CORN | `0.7169 ± 0.0079` | `0.7024` | `0.3802` | `0.2591` | — |
+| EDL (NeurIPS 2018) | `0.6346 ± 0.0132` | `0.6197` | `0.2136` | `0.3055` | `< 0.001` |
+| R-EDL (ICLR 2024) | `0.6883 ± 0.0155` | `0.6673` | `0.3108` | `0.2704` | `0.024` |
+| F-EDL (NeurIPS 2025) | `0.6324 ± 0.0080` | `0.6186` | `0.2072` | `0.3081` | `< 0.001` |
+| MPU-EDL (ICLR 2026) | `0.6122 ± 0.0110` | `0.5944` | `0.1753` | `0.3189` | `0.004` |
+| ED-PLL (CVPR 2026) | `0.6000 ± 0.0074` | `0.5852` | `0.1518` | `0.3282` | `< 0.001` |
+| **DispKL (Ours)** | **`0.7313 ± 0.0073`** | **`0.7163`** | **`0.3985`** | **`0.2484`** | — |
 
-| Input / Modality | Model | Gap>=2 AUROC | Conflict AUROC | Soft-ECE | EMD | MSE |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| Radiomics-38 | Det-CE (Entropy) | 0.5719 ± 0.0147 | 0.5607 | 0.1843 | 0.5072 | 0.2467 |
-| Radiomics-38 | Soft-KL | 0.7129 ± 0.0151 | 0.6509 | 0.0482 | 0.4977 | 0.2414 |
-| Radiomics-38 | Hetero-Gauss | 0.5756 ± 0.0188 | 0.4976 | 0.2450 | **0.4859** | **0.2235** |
-| Radiomics-38 | Dirichlet ($\alpha \ge 1$ floor) | 0.6470 ± 0.0092 | 0.5684 | 0.0395 | 0.5194 | 0.2587 |
-| Radiomics-38 | LightGBM | 0.6874 ± 0.0069 | 0.6691 | 0.0509 | 0.5163 | 0.2337 |
-| 64³ CT Volume | 2.5D ResNet34d (Soft-KL) | 0.6764 | 0.6430 | **0.0172** | 0.5478 | 0.2696 |
-| 64³ CT Volume | 3D ResNetLite (Soft-KL) | 0.6961 | 0.6622 | 0.0212 | 0.5219 | 0.2525 |
-| Radiomics-38 | **Ordinal-Var-KL (Ours, 5-Ens)** | **0.7383 ± 0.0066** | 0.6843 | 0.0453 | 0.4903 | 0.2337 |
-| CT + Radiomics | **Pure CT Late-Ens (Ours)** | 0.7362 | **0.6882** | 0.0301 | 0.4966 | 0.2297 |
+### 3. Cross-Scanner 4-Vendor LOMO & Zero-Shot External SPIE-AAPM LUNGx (Table 4 / Figure 5)
 
-### Track 2 (Single-Reader-to-Second-Read & Clean Multimodal Fusion; `1,213` Test Episodes)
-
-| Setting | Best Model | Gap>=2 AUROC | Conflict AUROC | Soft-ECE | MSE / AURC |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **B1 (R1 Morph Only, 13 feat)** | **Ordinal-Var-KL (Ours, 5-Ens)** | **0.7221 ± 0.0024** | **0.7127 ± 0.0075** | 0.0372 | R1 AURC **0.7165** |
-| **B2 (R1 Full Report, 14 feat)** | Evidential-Dirichlet / **Ordinal-Var-KL (Ours, 5-Ens)** | **0.7911** / 0.7865 | 0.7258 / **0.7548** | 0.0399 / **0.0343** | R1 AURC 0.5751 / **0.5659** |
-| **MM-B1 Clean (CT + R1 Morph, 51 feat)** | **Ordinal-Var-KL (Ours, 5-Ens)** | **0.7392 ± 0.0030** | **0.7127** | **0.0233** | MSE **0.2971** |
-| **MM-B2 Clean (CT + R1 Full, 52 feat)** | LightGBM / **Ordinal-Var-KL (Ours, 5-Ens)** | **0.7899** / 0.7570 | **0.7181** / 0.7148 | 0.0440 / **0.0284** | MSE 0.3237 / **0.3003** |
+| Objective | GE ($1105$) | Philips ($191$) | Siemens ($440$) | Toshiba ($144$) | Macro Avg | Weighted Avg | LUNGx ($n=73$) Pathology AUC |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Hard-CE | `0.6397` | `0.6052` | **`0.6901`** | `0.6869` | `0.6555` | `0.6516` | `0.6194` |
+| EDL | `0.6115` | `0.6190` | `0.6884` | `0.7183` | `0.6593` | `0.6384` | `0.6276` |
+| F-EDL | `0.5891` | **`0.6573`** | `0.6063` | `0.6887` | `0.6354` | `0.6077` | `0.6389` |
+| **DispKL (Ours)** | **`0.6706`** | `0.6472` | `0.6834` | **`0.7292`** | **`0.6826`** | **`0.6757`** | **`0.6494`** |
 
 ---
 
 ## Repository Structure
 
 ```text
-LIDC-Disagreement-Triage/
+.
 ├── code/
-│   ├── v2_phase1_leakage_free_audit.py              # Track 2 single-reader benchmark, uncertainty decomposition & real 2nd-read simulation
-│   ├── v2_phase1_add_ordvarkl.py                    # Track 2 single-reader evaluation of unconstrained Ordinal-Var-KL & 5-member Deep-Ensemble (Ours)
-│   ├── v2_phase2a_stream_extract.py                 # NCI IDC S3 streaming extraction of 803 LIDC CT series (64^3 1mm isotropic + Radiomics-38)
-│   ├── v2_phase2a_external_extract.py               # Matching extraction for SPIE-AAPM LUNGx (n=73) & NSCLC-Interobserver1 (n=21)
-│   ├── v2_phase2b_full_gpu_pipeline.py              # Track 1 & 2 full GPU training (Radiomics-38, 2.5D ResNet34d, 3D ResNetLite, 4-vendor LOMO, pathology)
-│   ├── v2_phase2c_clean_polish.py                   # Unconstrained Ordinal-Var-KL, 3-seed Soft-KL CNNs, clean multimodal fusion, external validation & Grad-CAM
-│   ├── v2_profile_tree_and_table1.py                # Table 1 baseline cohort stats & depth-3 CART profile tree auditing
-│   ├── v2_generate_fig1_framework.py                # 600 DPI Figure 1 (study framework) & Graphical Abstract
-│   ├── v2_generate_figures_and_tables.py            # 600 DPI Figures 2, 4, 5, 6 & single-source LaTeX macros
-│   └── v2_generate_fig6_and_graphical_abstract.py   # 600 DPI Figure 3 (profile decision tree)
+│   ├── objectives.py                   # Unified implementations of DispKL and 13 competing objectives (incl. 2024–2026 SOTA)
+│   ├── exp1_theory_dirichlet_snr.py    # Theorem 1 machine-precision check & controlled 6-level SNR sweep
+│   ├── exp2_natural_benchmarks.py      # CIFAR-10H & FER+ 5-seed full-convergence benchmark
+│   ├── exp3_lidc_mganet_sota.py        # LIDC-IDRI Swin-Tiny MGA-Net ablation, 14-objective SOTA, LOMO & external evaluation
+│   ├── exp4_spatial_semantic_audit.py  # Cohort-wide (n=1,880) spatial–semantic decoupling & Swin-Tiny dual-head Grad-CAM
+│   ├── generate_cviu_figures.py        # Reproduces all 6 publication figures at 600 DPI from results/
+│   └── run_all_experiments.sh          # End-to-end 5-seed reproduction launcher
 ├── data/
-│   ├── patient_splits.json                          # Exact patient-disjoint 70/10/20 split manifest (1,010 patients, seed=20260921)
-│   └── nodules_metadata.csv                         # Full 2,651-nodule LIDC-IDRI metadata table
+│   ├── nodules_metadata.csv            # LIDC-IDRI cohort metadata manifest (N=2,651; R>=2 n=1,880)
+│   └── patient_splits.json             # Strict patient-disjoint 70/10/20 Train/Cal/Test splits
 ├── results/
-│   ├── PHASE1_LEAKAGE_FREE_RESULTS.json             # Track 2 decomposition, bootstrap CIs & real second-read triage metrics
-│   ├── PHASE2B_MASTER_RESULTS.json                  # Full GPU Track 1, LOMO & pathology metrics
-│   ├── PHASE2C_POLISH_RESULTS.json                  # Unconstrained Ordinal-Var-KL, clean multimodal, LUNGx/NSCLC & Grad-CAM metrics
-│   ├── TABLE1_AND_PROFILE_TREE.json                 # Table 1 cohort characteristics & 7-profile CART tree audit
-│   ├── results_master.json                          # Consolidated single-source master metrics JSON
-│   └── fig5_real_gradcam_softkl.npz                 # Real 2.5D Soft-KL ResNet34d Grad-CAM inference arrays
-├── figures/                                         # All 600 DPI manuscript figures (fig1–fig6 + graphical_abstract)
+│   ├── exp1_theory_snr.json
+│   ├── exp2_cifar10h_convnext_tiny.json
+│   ├── exp2_cifar10h_resnet34d.json
+│   ├── exp2_ferplus_convnextv2_tiny.json
+│   ├── exp3_lidc_master.json
+│   ├── exp4_spatial_semantic_audit.json
+│   └── fig6_attribution_cases.npz
+├── figures/
+│   ├── fig1_framework.png
+│   ├── fig2_theory_snr.png
+│   ├── fig3_natural_benchmarks.png
+│   ├── fig4_lidc_sota_ablation.png
+│   ├── fig5_generalization_lomo.png
+│   └── fig6_spatial_semantic_audit.png
 ├── requirements.txt
 └── LICENSE
 ```
 
 ---
 
-## Reproduction Workflow
-
-### 1. Environment Setup
+## Quick Start & Reproduction
 
 ```bash
+# 1. Install dependencies
 pip install -r requirements.txt
+
+# 2. Verify Theorem 1 & controlled SNR sweep (CPU only)
+python3 code/exp1_theory_dirichlet_snr.py results
+
+# 3. Regenerate all 6 publication-quality 600 DPI figures from verified JSON/NPZ outputs
+python3 code/generate_cviu_figures.py --results-dir results --out-dir figures
+
+# 4. Run full 5-seed natural-image + volumetric CT suite (requires datasets & GPU)
+DATA_DIR=/path/to/datasets CT_CACHE_DIR=/path/to/ct_cache bash code/run_all_experiments.sh
 ```
 
-### 2. Public Imaging Datasets (TCIA / NCI IDC)
-
-All imaging cohorts are publicly accessible without institutional restrictions:
-- **LIDC-IDRI**: DOI [`10.7937/K9/TCIA.2015.LO9QL9SX`](https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX) (streamed via NCI IDC S3)
-- **SPIE-AAPM LUNGx**: DOI [`10.7937/K9/TCIA.2015.UZLSU3FL`](https://doi.org/10.7937/K9/TCIA.2015.UZLSU3FL)
-- **NSCLC-Radiomics-Interobserver1**: DOI [`10.7937/tcia.2019.cwvlpd26`](https://doi.org/10.7937/tcia.2019.cwvlpd26)
-
-### 3. Running the Pipelines & Regenerating Figures
-
-```bash
-# Phase 1: Zero-leakage cohort audit, Track 2 decomposition, and real second-read simulation
-python code/v2_phase1_leakage_free_audit.py
-
-# Phase 2A: Stream LIDC-IDRI (803 R>=2 CT series) and external cohorts into 64^3 1mm isotropic crops + Radiomics-38
-python code/v2_phase2a_stream_extract.py
-python code/v2_phase2a_external_extract.py
-
-# Phase 2B–2C: Full Track 1 / Track 2 GPU benchmarks, Ordinal-Var-KL, 4-vendor LOMO, official pathology & external validation
-python code/v2_phase2b_full_gpu_pipeline.py
-python code/v2_phase2c_clean_polish.py
-
-# Table 1 cohort audit & depth-3 CART profile decision tree
-python code/v2_profile_tree_and_table1.py
-
-# Regenerate all 600 DPI manuscript figures from results/
-python code/v2_generate_fig1_framework.py --results_dir results --out_dir figures
-python code/v2_generate_figures_and_tables.py --results_dir results --writing_dir figures --figures_only
-```
-
----
-
-## Publication Figures (600 DPI)
-
-| Figure | Description | File |
-| :--- | :--- | :--- |
-| **Graphical Abstract** | Visual summary of leakage-free audit, *Ordinal-Var-KL*, dual-level triage, and guardrails | [`figures/graphical_abstract.png`](figures/graphical_abstract.png) |
-| **Figure 1** | End-to-end leakage-free dual-track study framework | [`figures/fig1_study_framework.png`](figures/fig1_study_framework.png) |
-| **Figure 2** | Cohort confounding audit (`a–b`), uncertainty decomposition (`c`), and real 2nd-read triage (`d–e`) | [`figures/fig2_audit_decomp_triage.png`](figures/fig2_audit_decomp_triage.png) |
-| **Figure 3** | Track 2 profile-level interpretable CART decision tree & held-out test risk stratification | [`figures/fig3_profile_decision_tree.png`](figures/fig3_profile_decision_tree.png) |
-| **Figure 4** | Full-cohort Track 1 pure pre-read CT & Track 2 clean multimodal benchmarks | [`figures/fig4_purect_and_multimodal_benchmark.png`](figures/fig4_purect_and_multimodal_benchmark.png) |
-| **Figure 5** | 4-vendor LOMO generalization, acquisition subgroups, official pathology, and external LUNGx | [`figures/fig5_generalization_lomo_pathology_external.png`](figures/fig5_generalization_lomo_pathology_external.png) |
-| **Figure 6** | Cross-vendor real-inference 2.5D Soft-KL ResNet34d Grad-CAM case studies | [`figures/fig6_real_gradcam_cases.png`](figures/fig6_real_gradcam_cases.png) |
+### Public Datasets
+- **CIFAR-10H:** [jcpeterson/cifar-10h](https://github.com/jcpeterson/cifar-10h)
+- **FER+:** [microsoft/FERPlus](https://github.com/microsoft/FERPlus)
+- **LIDC-IDRI:** TCIA DOI [`10.7937/K9/TCIA.2015.LO9QL9SX`](https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX)
+- **SPIE-AAPM LUNGx:** TCIA DOI [`10.7937/K9/TCIA.2015.UZLSU3FL`](https://doi.org/10.7937/K9/TCIA.2015.UZLSU3FL)
+- **NSCLC-Radiomics-Interobserver1:** TCIA DOI [`10.7937/tcia.2019.cwvlpd26`](https://doi.org/10.7937/tcia.2019.cwvlpd26)
 
 ---
 
 ## License
 
-This project is released under the [MIT License](LICENSE). All imaging datasets remain governed by their respective TCIA/NCI IDC open data use agreements.
+This project is released under the [MIT License](LICENSE).
