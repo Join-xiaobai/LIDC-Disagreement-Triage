@@ -1,0 +1,205 @@
+{
+  "gpu_latency": {
+    "gpu_name": "NVIDIA GeForce RTX 2080 Ti",
+    "lidc_architectures_ms": {
+      "radiomics_38": 0.382,
+      "3d_resnetlite": 1.255,
+      "25d_resnet34d": 5.044,
+      "25d_convnextv2": 9.475,
+      "25d_dinov3": 7.046,
+      "25d_swin_tiny": 11.75,
+      "mga_visual_ring": 13.346,
+      "mga_visual_3d": 18.921,
+      "mga_full": 14.831
+    },
+    "lidc_objectives_ms": {
+      "Hard-CE": 14.739,
+      "Soft-KL": 14.797,
+      "CORAL": 14.71,
+      "CORN": 14.722,
+      "EDL": 14.722,
+      "R-EDL": 14.769,
+      "F-EDL": 15.043,
+      "MPU-EDL": 14.848,
+      "ED-PLL": 14.7,
+      "DispKL": 14.931,
+      "MC-Dropout": 217.223,
+      "Deep-Ensemble": 72.279
+    },
+    "natural_backbones_ms": {
+      "cifar10h_dinov3": 6.843,
+      "cifar10h_resnet34d": 4.914,
+      "ferplus_convnextv2": 9.303
+    }
+  },
+  "lambda_sweep_lidc": {
+    "0.10": {
+      "disagree_auroc": {
+        "mean": 0.7171015348288077,
+        "std": 0.00834662732053958
+      },
+      "conflict_auroc": {
+        "mean": 0.686934754521964,
+        "std": 0.013324010448315311
+      },
+      "var_spearman": {
+        "mean": 0.36879615178685377,
+        "std": 0.015327938793904098
+      },
+      "emd": {
+        "mean": 0.49980962872505186,
+        "std": 0.0029815694557551904
+      },
+      "aurc_disagree": {
+        "mean": 0.2566146314500587,
+        "std": 0.005495182969031429
+      },
+      "soft_ece": {
+        "mean": 0.03227918051621493,
+        "std": 0.012157950611174704
+      }
+    },
+    "0.20": {
+      "disagree_auroc": {
+        "mean": 0.7203010625737898,
+        "std": 0.011010361401550222
+      },
+      "conflict_auroc": {
+        "mean": 0.7043443152454779,
+        "std": 0.012465445976129811
+      },
+      "var_spearman": {
+        "mean": 0.3816053092430731,
+        "std": 0.019405645975915497
+      },
+      "emd": {
+        "mean": 0.5065530300140381,
+        "std": 0.009011222449827085
+      },
+      "aurc_disagree": {
+        "mean": 0.2557732508400616,
+        "std": 0.007538153861504006
+      },
+      "soft_ece": {
+        "mean": 0.032702376004208854,
+        "std": 0.012130651595058243
+      }
+    },
+    "0.60": {
+      "disagree_auroc": {
+        "mean": 0.7304604486422669,
+        "std": 0.008747739466132786
+      },
+      "conflict_auroc": {
+        "mean": 0.7167716408268733,
+        "std": 0.01977434459308221
+      },
+      "var_spearman": {
+        "mean": 0.39981631963411246,
+        "std": 0.015859925786701916
+      },
+      "emd": {
+        "mean": 0.499103319644928,
+        "std": 0.004822379353038133
+      },
+      "aurc_disagree": {
+        "mean": 0.25123941396102245,
+        "std": 0.005321603739529022
+      },
+      "soft_ece": {
+        "mean": 0.03755374722142908,
+        "std": 0.0019255767356924347
+      }
+    },
+    "1.00": {
+      "disagree_auroc": {
+        "mean": 0.7218595041322313,
+        "std": 0.009965336229253068
+      },
+      "conflict_auroc": {
+        "mean": 0.7063791989664082,
+        "std": 0.010330225439396167
+      },
+      "var_spearman": {
+        "mean": 0.3882669487816707,
+        "std": 0.019857564049575477
+      },
+      "emd": {
+        "mean": 0.5029991328716278,
+        "std": 0.008364930743116138
+      },
+      "aurc_disagree": {
+        "mean": 0.25648767068921385,
+        "std": 0.008266968332019344
+      },
+      "soft_ece": {
+        "mean": 0.03408246990193658,
+        "std": 0.011079347819694458
+      }
+    }
+  },
+  "curves_lidc_sanity": {
+    "Hard-CE": {
+      "disagree_auroc_mean": 0.6699645808736718,
+      "soft_ece_mean": 0.1631205535668103,
+      "aurc_disagree_mean": 0.2874219533267345
+    },
+    "EDL": {
+      "disagree_auroc_mean": 0.6320720188902007,
+      "soft_ece_mean": 0.033467359235261215,
+      "aurc_disagree_mean": 0.32963869818525476
+    },
+    "R-EDL": {
+      "disagree_auroc_mean": 0.6905194805194805,
+      "soft_ece_mean": 0.027567646210206388,
+      "aurc_disagree_mean": 0.28183905398962217
+    },
+    "F-EDL": {
+      "disagree_auroc_mean": 0.6296399055489964,
+      "soft_ece_mean": 0.03581466714647365,
+      "aurc_disagree_mean": 0.3222488050772125
+    },
+    "Soft-KL": {
+      "disagree_auroc_mean": 0.7008087367178276,
+      "soft_ece_mean": 0.045043614666092205,
+      "aurc_disagree_mean": 0.2727125244517661
+    },
+    "DispKL": {
+      "disagree_auroc_mean": 0.7312750885478158,
+      "soft_ece_mean": 0.04226430825849268,
+      "aurc_disagree_mean": 0.2483949512694584
+    }
+  },
+  "curves_cifar_sanity": {
+    "Hard-CE": {
+      "disagree_auroc": 0.7870606139341524,
+      "soft_ece": 0.04910083637627226,
+      "aurc_soft": 0.03508791021041162
+    },
+    "EDL": {
+      "disagree_auroc": 0.7552726327901711,
+      "soft_ece": 0.14501252011044943,
+      "aurc_soft": 0.0384147582366285
+    },
+    "R-EDL": {
+      "disagree_auroc": 0.8613934152407112,
+      "soft_ece": 0.05453556642137167,
+      "aurc_soft": 0.02432354131228648
+    },
+    "F-EDL": {
+      "disagree_auroc": 0.8337459634015069,
+      "soft_ece": 0.05388004456647206,
+      "aurc_soft": 0.02920341404606504
+    },
+    "Soft-KL": {
+      "disagree_auroc": 0.8839983668015293,
+      "soft_ece": 0.010236231240997658,
+      "aurc_soft": 0.02218446570775971
+    },
+    "DispKL": {
+      "disagree_auroc": 0.8916298578374967,
+      "soft_ece": 0.011779445100294848,
+      "aurc_soft": 0.022003566155438664
+    }
+  }
+}
